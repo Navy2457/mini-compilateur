@@ -31,7 +31,7 @@ static void exiger_booleen(Type t) {
     if (t != T_BOOLEEN && t != T_INCONNU) erreur_sem("condition attendue, type trouve :", nom_type(t));
 }
 %}
-%define parse.error verbose
+%define parse.error custom
 
 %code requires { #include "symbol_table.h" }
 %union { char *texte; Type type; }
@@ -97,7 +97,20 @@ expr         : expr OU expr        { exiger_booleen($1); exiger_booleen($3); $$ 
 void yyerror(const char *message) {
     printf("Ligne %d : %s\n", yylineno, message);
 }
-
+static int yyreport_syntax_error(const yypcontext_t *contexte) {
+    yysymbol_kind_t attendus[32];
+    yysymbol_kind_t recu = yypcontext_token(contexte);
+    int n = yypcontext_expected_tokens(contexte, attendus, 32);
+    printf("Ligne %d : erreur de syntaxe, ", yylineno);
+    if (recu == YYSYMBOL_YYEOF) printf("fin de fichier inattendue");
+    else printf("%s inattendu", yysymbol_name(recu));
+    for (int i = 0; i < n; i++)
+        if (strcmp(yysymbol_name(attendus[i]), "';'") == 0) { attendus[0] = attendus[i]; n = 1; }
+    for (int i = 0; i < n; i++)
+        printf("%s%s", i == 0 ? ", attendu : " : " ou ", yysymbol_name(attendus[i]));
+    printf("\n");
+    return 0;
+}
 int main(int argc, char **argv) {
     if (argc > 1 && strcmp(argv[1], "-t") == 0) {
         demo = 1;
