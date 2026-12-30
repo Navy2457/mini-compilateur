@@ -1,0 +1,6 @@
+Algorithme Test
+Variables
+    a : Entier; a : Reel;
+Debut
+    a <- 1;
+Fin

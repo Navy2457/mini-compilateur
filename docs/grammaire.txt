@@ -1,0 +1,84 @@
+1. GRAMMAIRE G = (N, T, P, S)
+N = {programme, variables, declarations, declaration, liste_noms, type,
+     instructions, instruction, condition_si, sinon_si, sinon, expr}
+T = {Algorithme, Variables, Debut, Fin, Si, Alors, SinonSi, Sinon, FinSi,
+     Entier, Reel, Lire, Ecrire, ET, OU, NON, <-, =, <>, <, >, <=, >=,
+     ;, :, ",", (, ), id, nb_entier, nb_reel, chaine}
+S = programme
+
+2. PRODUCTIONS (BNF) ; e = vide
+<programme>    ::= Algorithme id <variables> Debut <instructions> Fin
+<variables>    ::= e | Variables <declarations>
+<declarations> ::= <declaration> | <declarations> <declaration>
+<declaration>  ::= <liste_noms> : <type> ;
+<liste_noms>   ::= id | <liste_noms> , id
+<type>         ::= Entier | Reel
+<instructions> ::= e | <instructions> <instruction>
+<instruction>  ::= id <- <expr> ; | Lire ( id ) ; | Ecrire ( <expr> ) ;
+                 | <condition_si> ;
+<condition_si> ::= Si <expr> Alors <instructions> <sinon_si> <sinon> FinSi
+<sinon_si>     ::= e | <sinon_si> SinonSi <expr> Alors <instructions>
+<sinon>        ::= e | Sinon <instructions>
+<expr>         ::= <expr> OU <expr> | <expr> ET <expr> | NON <expr>
+                 | <expr> <comparateur> <expr> | ( <expr> )
+                 | id | nb_entier | nb_reel | chaine
+<comparateur>  ::= = | <> | < | > | <= | >=
+
+3. PRIORITES (de la plus faible a la plus forte)
+OU, puis ET, puis NON, puis comparaisons.
+La grammaire des expressions est ambigue ; %left, %right et %nonassoc
+levent l'ambiguite. Bison ne signale aucun conflit.
+
+4. EXPRESSIONS REGULIERES
+id        = [A-Za-z_][A-Za-z0-9_]*
+nb_entier = [0-9]+
+nb_reel   = [0-9]+"."[0-9]+
+chaine    = \"[^\"\n]*\"
+blancs    = [ \t\r\n]+
+
+5. AUTOMATES ( (( )) = etat final )
+A1, identifiant :
+ q0 --lettre,_--> ((q1)) ; q1 --lettre,chiffre,_--> q1
+
+A2, nombres :
+ q0 --chiffre--> ((q1 entier)) ; q1 --chiffre--> q1
+ q1 --.--> q2 ; q2 --chiffre--> ((q3 reel)) ; q3 --chiffre--> q3
+
+A3, operateurs commencant par < :
+ q0 --<--> ((q1 INF))
+ q1 --=--> ((q2 INF_EGAL))
+ q1 -->--> ((q3 DIFFERENT))
+ q1 -- - --> ((q4 AFFECTATION))
+
+6. ARBRES SYNTAXIQUES
+Arbre 1 : m <- 8;
+instruction
+|-- id (m)
+|-- <-
+|-- expr -- nb_entier (8)
+`-- ;
+
+Arbre 2 : Si a > 0 Alors Ecrire(a); FinSi;
+instruction
+|-- condition_si
+|   |-- Si
+|   |-- expr
+|   |   |-- expr -- id (a)
+|   |   |-- >
+|   |   `-- expr -- nb_entier (0)
+|   |-- Alors
+|   |-- instructions
+|   |   |-- instructions -- e
+|   |   `-- instruction : Ecrire ( expr -- id (a) ) ;
+|   |-- sinon_si -- e
+|   |-- sinon -- e
+|   `-- FinSi
+`-- ;
+
+Arbre 3 : NON a = 1 OU b > 2 ET c < 3
+OU
+|-- NON
+|   `-- = (a, 1)
+`-- ET
+    |-- > (b, 2)
+    `-- < (c, 3)

@@ -1,0 +1,6 @@
+Algorithme Test
+Variables
+    a : Entier; b : Reel;
+Debut
+    Lire(a); Si a = 0 Alors Ecrire("nul"); Sinon Ecrire(a); FinSi;
+Fin

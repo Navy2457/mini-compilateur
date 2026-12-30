@@ -1,0 +1,6 @@
+Algorithme Test
+Variables
+    a : Entier; b : Reel;
+Debut
+    Si a > 0 Alors Ecrire("positif"); FinSi;
+Fin

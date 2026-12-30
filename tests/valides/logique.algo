@@ -1,0 +1,6 @@
+Algorithme Test
+Variables
+    a : Entier; b : Reel;
+Debut
+    Si NON (a = 1) OU a > 2 ET b <> 3 Alors Ecrire(b); FinSi;
+Fin
